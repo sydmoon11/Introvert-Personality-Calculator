@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introvert Personality Calculator</title>
+<style>
+:root{--ink:#483112;--paper:#fff4cc;--yellow:#f4ca36}
+*{box-sizing:border-box}body{margin:0;background:var(--yellow);color:var(--ink);font-family:ui-rounded,'Trebuchet MS',system-ui,sans-serif;font-weight:600;min-height:100vh}main{max-width:740px;margin:auto;padding:24px 16px 36px}header{text-align:center;margin:10px 0 24px}header p{color:white;text-shadow:0 1px 2px #735917;margin:0;font-weight:900;letter-spacing:1px}h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0;letter-spacing:-1.5px}h2,h3,p{margin:0}header small{font-size:14px}.scale{display:grid;grid-template-columns:100px 94px minmax(0,1fr) 94px;align-items:center;gap:7px;background:var(--paper);border-radius:32px;padding:12px 15px;margin:9px 0;box-shadow:0 2px 0 #c39c28}.scale strong{font-size:16px}.end{font-size:13px;text-align:center}.choices{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}button{font:inherit;cursor:pointer} .choice{aspect-ratio:1;border:0;border-radius:6px;background:var(--tile);color:white;box-shadow:inset 0 -2px 0 #0002;min-width:0;padding:0;font-size:18px;line-height:1;transition:transform .12s}.choice:hover{transform:translateY(-2px)}.choice[aria-pressed=true]{background:#ef541d;outline:2px solid #fff;box-shadow:0 2px 5px #75411666;transform:scale(1.06)}button:focus-visible,a:focus-visible{outline:3px solid #39250b;outline-offset:3px}.toolbar{display:flex;justify-content:space-between;align-items:center;margin:14px 4px;font-size:13px}.reset{border:2px solid var(--ink);border-radius:20px;padding:5px 15px;background:transparent;color:var(--ink)}.result{background:#fffdf4;border-radius:35px;padding:22px;text-align:center;box-shadow:0 5px 18px #8b651c33;min-height:72px}.pill{display:inline-block;background:var(--accent);color:#fff;border-radius:30px;padding:7px 20px;font-size:15px;font-weight:900}.result h2{font-size:32px;margin:10px 0 6px}.result p{line-height:1.5;font-size:15px}.bubble{background:var(--tint);border-radius:20px;padding:16px;margin-top:14px}.bubble h3{font-size:14px;margin-bottom:5px}.pop{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.98);opacity:.7}to{transform:scale(1);opacity:1}}@media(max-width:620px){.scale{grid-template-columns:1fr 1fr;gap:7px;padding:10px 14px;border-radius:20px}.scale strong{grid-column:1/-1;text-align:center}.choices{grid-column:1/-1;grid-row:2}.end.left{text-align:left}.end.right{text-align:right}.choice{max-height:38px}.result{padding:17px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main>
+<header><p>THE 16 INTROVERT PERSONALITIES</p><h1>Personality Calculator</h1></header>
+<section id="scales" aria-label="Four personality scales"></section>
+<div class="toolbar"><span id="progress">0 of 4 selected</span><button class="reset" id="reset" type="button">Reset</button></div>
+<section class="result" id="result" aria-live="polite"><p>Choose all four scales to see your personality match!</p></section>
+</main>
+<script>
+// Visual inspiration: https://cybrrbee.github.io/Tomodachi-Life-Living-the-Dream-Personality-Calculator/
+// Research-informed game mechanics; not a validated assessment.
+// All four scales are the same for everyone. Values range from 0 to 7.
+const scales = [
+  ['Focus', 'Outward', 'Inward'],
+  ['Comfort', 'Relaxed', 'Cautious'],
+  ['Expression', 'Open', 'Reserved'],
+  ['Approach', 'Spontaneous', 'Thoughtful']
+];
+const colors = ['#77b9d9','#9ccde3','#beddeb','#dbe9ee','#f4e7cb','#edd6ae','#e6c18c','#dda967'];
+const groups = [
+  {name:'Social', tint:'#e1efe0', accent:'#376a47'},
+  {name:'Thinking', tint:'#e0e8fa', accent:'#405e9d'},
+  {name:'Restrained', tint:'#f8e9ce', accent:'#8a5a16'},
+  {name:'Anxious', tint:'#f5e1eb', accent:'#94476c'}
+];
+// Rows within each group: spontaneous, thoughtful. Columns: open, reserved.
+const personalities = [
+  [ ['Free Spirit','You enjoy independence and the freedom to spend time on your own terms.','Independent time, solo hobbies, exploring somewhere new.'], ['Mystery','You value privacy and choose carefully what you share with others.','Quiet hobbies, reading, uninterrupted personal time.'], ['Companion','You enjoy meaningful connections and prefer a small circle of people you know well.','A walk with a close friend, a small game night, one-on-one conversations.'], ['Homebody','You enjoy connecting with others while making room for downtime and personal space.','A cozy evening, a favorite show, a quiet break after social plans.'] ],
+  [ ['Creator','You enjoy turning your imagination into something you can make or share.','Drawing, designing, writing, building something.'], ['Philosopher','You enjoy exploring ideas and thinking about how the world works.','Reading, puzzles, exploring a topic that interests you.'], ['Dreamer','You enjoy imagining possibilities and getting lost in your own thoughts.','Music, stories, daydreaming, a quiet walk.'], ['Soul Searcher','You enjoy reflecting on experiences, feelings and what matters to you.','Journaling, reflection, quiet time outdoors.'] ],
+  [ ['Late Bloomer','You like easing into activities and moving at a pace that feels right for you.','A slow morning, a relaxed hobby, unhurried plans.'], ['Traditionalist','You find comfort in familiar experiences and a routine that works for you.','Favorite meals, familiar places, a relaxing routine.'], ['Observer','You like taking in what is happening before deciding how to join in.','People-watching, nature walks, time to explore a new place.'], ['Strategist','You enjoy thinking things through and considering your options before acting.','Planning a personal project, puzzles, preparing for the week.'] ],
+  [ ['Wallflower','You may enjoy connecting with people while preferring a gentle, low-pressure way to join in.','A small gathering, a shared activity, time with a trusted friend.'], ['Guardian','You may like mentally preparing for social experiences before they happen.','Planning ahead, a familiar activity, a quiet moment before an event.'], ['Softie','You may pay close attention to how others respond to you and value kind interactions.','A favorite comfort activity, time with supportive friends, music.'], ['Reflector','You may spend time thinking back on conversations and experiences after they happen.','Journaling, a walk, an absorbing hobby.'] ]
+];
+let answers = [null,null,null,null];
+// The first two values select a group; the final two select a cell inside it.
+function calculate(values) {
+  if (values.length !== 4 || values.some(v => !Number.isInteger(v) || v < 0 || v > 7)) return null;
+  const group = Math.floor(values[1]/4)*2 + Math.floor(values[0]/4);
+  const sub = Math.floor(values[3]/4)*2 + Math.floor(values[2]/4);
+  return {group, sub, name:personalities[group][sub][0]};
+}
+function makeScales(){
+  const root=document.getElementById('scales');
+  scales.forEach(([label,left,right],i)=>{
+    const row=document.createElement('div'); row.className='scale';
+    const title=document.createElement('strong'); title.textContent=label; title.id='scale-'+i; row.append(title);
+    const start=document.createElement('span'); start.className='end left'; start.textContent=left; row.append(start);
+    const choices=document.createElement('div'); choices.className='choices'; choices.setAttribute('role','group'); choices.setAttribute('aria-labelledby',title.id);
+    for(let j=0;j<8;j++){
+      const b=document.createElement('button'); b.type='button'; b.className='choice'; b.style.setProperty('--tile',colors[j]); b.dataset.scale=i; b.dataset.value=j;
+      b.setAttribute('aria-label',`${label}: ${j+1} of 8, ${left} to ${right}`); b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>{answers[i]=j; render();}); choices.append(b);
+    }
+    row.append(choices); const end=document.createElement('span'); end.className='end right'; end.textContent=right; row.append(end); root.append(row);
+  });
+}
+function render(){
+  document.querySelectorAll('.choice').forEach(b=>{const selected=answers[Number(b.dataset.scale)]===Number(b.dataset.value); b.setAttribute('aria-pressed',String(selected)); b.textContent=selected?'✓':'';});
+  document.getElementById('progress').textContent=answers.filter(v=>v!==null).length+' of 4 selected';
+  const match=calculate(answers); const result=document.getElementById('result');
+  if(!match){result.innerHTML='<p>Choose all four scales to see your personality match!</p>'; return;}
+  const group=groups[match.group]; const [name,description,recharge]=personalities[match.group][match.sub];
+  result.style.setProperty('--accent',group.accent); result.style.setProperty('--tint',group.tint);
+  result.innerHTML=`<span class="pill">${group.name} introvert</span><h2>${name}</h2><p>${description}</p><div class="bubble"><h3>Ideas for recharging</h3><p>${recharge}</p></div>`;
+  result.classList.remove('pop'); void result.offsetWidth; result.classList.add('pop');
+}
+// Export the pure scoring function for Node tests; initialize only in a browser.
+if(typeof module !== 'undefined') module.exports={calculate,personalities};
+if(typeof document !== 'undefined'){
+  makeScales(); render();
+  document.getElementById('reset').addEventListener('click',()=>{answers=[null,null,null,null];render();});
+}
+</script></body></html>

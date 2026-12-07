@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Introvert Personality Calculator</title>
+    <style>
+        :root {
+            --ink: #483112;
+            --paper: #fff4cc;
+            --yellow: #f4ca36;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--yellow);
+            color: var(--ink);
+            font-family: ui-rounded,'Trebuchet MS',system-ui,sans-serif;
+            font-weight: 600;
+            min-height: 100vh;
+        }
+
+        main {
+            max-width: 740px;
+            margin: auto;
+            padding: 24px 16px 36px;
+        }
+
+        header {
+            text-align: center;
+            margin: 10px 0 24px;
+        }
+
+        header p {
+            color: white;
+            text-shadow: 0 1px 2px #735917;
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: clamp(28px,6vw,44px);
+            line-height: 1.05;
+            margin: 8px 0;
+            letter-spacing: -1.5px;
+        }
+
+        h2,h3,p {
+            margin: 0;
+        }
+
+        .scale {
+            display: grid;
+            grid-template-columns: 100px 94px minmax(0,1fr) 94px;
+            align-items: center;
+            gap: 7px;
+            background: var(--paper);
+            border-radius: 32px;
+            padding: 12px 15px;
+            margin: 9px 0;
+            box-shadow: 0 2px 0 #c39c28;
+        }
+
+        .scale strong {
+            font-size: 16px;
+        }
+
+        .end {
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(8,minmax(0,1fr));
+            gap: 5px;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .choice {
+            aspect-ratio: 1;
+            border: 0;
+            border-radius: 6px;
+            background: var(--tile);
+            color: white;
+            box-shadow: inset 0 -2px 0 #0002;
+            min-width: 0;
+            padding: 0;
+            font-size: 18px;
+            line-height: 1;
+            transition: transform .12s;
+        }
+
+        .choice:not(:disabled):hover {
+            transform: translateY(-2px);
+        }
+
+        .choice[aria-pressed=true] {
+            background: #ef541d;
+            outline: 2px solid #fff;
+            box-shadow: 0 2px 5px #75411666;
+            transform: scale(1.06);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #39250b;
+            outline-offset: 3px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 4px;
+            font-size: 13px;
+        }
+
+        .reset {
+            border: 2px solid var(--ink);
+            border-radius: 20px;
+            padding: 5px 15px;
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .result {
+            background: #fffdf4;
+            border-radius: 35px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 5px 18px #8b651c33;
+            min-height: 72px;
+        }
+
+        .pill {
+            display: inline-block;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 30px;
+            padding: 7px 20px;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .result h2 {
+            font-size: 32px;
+            margin: 10px 0 6px;
+        }
+
+        .result p {
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        .more {
+            margin-top: 16px;
+        }
+
+        .more summary {
+            display: block;
+            background: var(--tint);
+            color: var(--accent);
+            border-radius: 30px;
+            padding: 12px;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .more summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .more summary::after {
+            content: " ▾";
+        }
+
+        .more[open] summary::after {
+            content: " ▴";
+        }
+
+        .more summary:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .more .less-label,
+        .more[open] .more-label {
+            display: none;
+        }
+
+        .more[open] .less-label {
+            display: inline;
+        }
+
+        .preferences {
+            text-align: left;
+            margin-top: 16px;
+        }
+
+        .preferences h3 {
+            font-size: 16px;
+            margin: 14px 0 6px;
+            color: var(--heading);
+        }
+
+        .preferences p {
+            background: var(--activity);
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin: 5px 0;
+        }
+
+        .loves {
+            --heading: #a33b46;
+            --activity: #f6d9da;
+        }
+
+        .likes {
+            --heading: #856219;
+            --activity: #faedc6;
+        }
+
+        .loathes {
+            --heading: #365a91;
+            --activity: #bbcfe8;
+        }
+
+        .preference-note {
+            margin-top: 12px;
+            font-size: 12px !important;
+            opacity: .8;
+        }
+
+        .pop {
+            animation: pop .22s ease-out;
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(.98);
+                opacity: .7;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media(max-width:620px) {
+            .scale {
+                grid-template-columns: 1fr 1fr;
+                gap: 7px;
+                padding: 10px 14px;
+                border-radius: 20px;
+            }
+            .scale strong {
+                grid-column: 1/-1;
+                text-align: center;
+            }
+            .choices {
+                grid-column: 1/-1;
+                grid-row: 2;
+            }
+            .end.left {
+                text-align: left;
+            }
+            .end.right {
+                text-align: right;
+            }
+            .choice {
+                max-height: 38px;
+            }
+            .result {
+                padding: 17px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none!important;
+                transition: none!important;
+            }
+        }
+
+        .confirm {
+            display: block;
+            margin: 16px auto;
+            min-width: 180px;
+            padding: 12px 38px;
+            border: 0;
+            border-radius: 30px;
+            background: #ff8000;
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+            box-shadow: 0 4px 0 #c66a10;
+        }
+
+        .confirm:disabled {
+            opacity: .5;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .choice:disabled {
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <p>THE 16 INTROVERT PERSONALITIES</p>
+            <h1>Personality Calculator</h1>
+        </header>
+
+        <section id="scales" aria-label="Four personality scales"></section>
+        <div class="toolbar">
+            <span id="progress">0 of 4 selected</span>
+            <button class="reset" id="reset" type="button">Reset</button>
+        </div>
+        <button class="confirm" id="confirm" type="button" disabled>OK</button>
+
+        <section class="result" id="result" aria-live="polite" hidden></section>
+    </main>
+    <script>
+
+        const scales = [
+            ['Socializing', 'Social Time', 'Personal Time'],
+            ['Thinking', 'Practical', 'Imaginative'],
+            ['Confidence', 'Confident', 'Self-conscious'],
+            ['Approach', 'Spontaneous', 'Thoughtful']
+        ];
+
+        const colors = ['#77b9d9', '#9ccde3', '#beddeb', '#dbe9ee', '#f4e7cb', '#edd6ae', '#e6c18c', '#dda967'];
+
+        const groups = [
+            { name: 'Social', tint: '#e1efe0', accent: '#376a47' },
+            { name: 'Thinking', tint: '#e0e8fa', accent: '#405e9d' },
+            { name: 'Anxious', tint: '#f5e1eb', accent: '#94476c' },
+            { name: 'Restrained', tint: '#f8e9ce', accent: '#8a5a16' }
+        ];
+
+        const personalities = [
+            [
+                [
+                    "Free Spirit",
+                    "You enjoy spending time with others but also love having the freedom to do your own thing. You prefer going with the flow and having personal time without a set plan.",
+                    ["Spontaneous outings", "Free time without plans"],
+                    ["Casual hangouts", "Exploring new places", "Independent hobbies"],
+                    ["Feeling pressured into plans", "Having no time to yourself"]
+                ],
+                [
+                    "Rogue",
+                    "You enjoy your independence and feel comfortable spending time on your own. You prefer having the freedom to decide what you want to do and when you want to do it.",
+                    ["Solo adventures", "Uninterrupted personal time"],
+                    ["Taking walks alone", "Working on personal hobbies", "Exploring at your own pace"],
+                    ["Being pressured to socialize", "Having no control over your free time"]
+                ],
+                [
+                    "Buddy",
+                    "You enjoy spending time with others but also value having time to yourself. You prefer thinking through your plans and finding a balance between socializing and recharging.",
+                    ["Planned hangouts with friends", "Downtime after socializing"],
+                    ["Game nights", "Getting food with friends", "Relaxing shared activities"],
+                    ["Being rushed into social plans", "Having no time to recharge"]
+                ],
+                [
+                    "Homebody",
+                    "You enjoy your own company and prefer spending your free time at your own pace. You like thinking through what you want to do rather than feeling rushed into activities.",
+                    ["Quiet nights in", "Uninterrupted time to relax"],
+                    ["Watching your favorite shows", "Reading a book", "Enjoying a relaxing hobby"],
+                    ["Constant social obligations", "Being rushed out of your personal time"]
+                ]
+            ],
+            [
+                [
+                    "Observer",
+                    "You enjoy taking in the world around you and exploring your thoughts as they come. You tend to be grounded and practical while enjoying the freedom to follow whatever catches your interest.",
+                    ["Exploring somewhere new", "Time to think without distractions"],
+                    ["Taking scenic walks", "Watching documentaries", "Discovering new interests"],
+                    ["Having no space to think", "Being forced to follow a rigid plan"]
+                ],
+                [
+                    "Daydreamer",
+                    "You have an active imagination and often find yourself lost in your own little world. You enjoy letting your thoughts wander and seeing where your imagination takes you.",
+                    ["Daydreaming", "Getting lost in a good book or movie"],
+                    ["Listening to music", "Creative hobbies", "Long walks"],
+                    ["Having no time to yourself", "Being told to stop daydreaming"]
+                ],
+                [
+                    "Thinker",
+                    "You enjoy exploring your thoughts and making sense of the world around you. You like taking your time to process information and think things through rather than jumping to conclusions.",
+                    ["Learning about things that interest you", "Uninterrupted time to think"],
+                    ["Reading", "Solving puzzles", "Deep conversations"],
+                    ["Being pressured for an immediate answer", "Not having time to process things"]
+                ],
+                [
+                    "Maverick",
+                    "You have an imaginative mind and enjoy looking at things from different perspectives. You like taking your time to explore new ideas and figure things out in your own way.",
+                    ["Coming up with new ideas", "Working on personal projects"],
+                    ["Brainstorming", "Creative hobbies", "Exploring different perspectives"],
+                    ["Being told exactly how to do something", "Having no room for creativity"]
+                ]
+            ],
+            [
+                [
+                    "Bashful",
+                    "You enjoy spending time with others but can feel a little self-conscious in social situations. You like going with the flow and feel most comfortable when you can be yourself around others.",
+                    ["Spending time with close friends", "Casual hangouts"],
+                    ["Meeting people through friends", "Playing games together", "Spontaneous outings"],
+                    ["Being the center of attention", "Feeling judged by others"]
+                ],
+                [
+                    "Wallflower",
+                    "You enjoy keeping to yourself and often feel more comfortable observing than joining in. You prefer doing things at your own pace without feeling pressured to socialize.",
+                    ["Quiet time alone", "Spending time in familiar places"],
+                    ["Listening to music", "People-watching", "Solo hobbies"],
+                    ["Being singled out in a group", "Being pressured to participate"]
+                ],
+                [
+                    "Perfectionist",
+                    "You enjoy connecting with others but often find yourself thinking about how you come across. You like feeling prepared and comfortable before putting yourself out there.",
+                    ["Spending time with trusted friends", "Feeling prepared for social events"],
+                    ["Making plans ahead of time", "One-on-one conversations", "Small gatherings"],
+                    ["Public embarrassment", "Being put on the spot"]
+                ],
+                [
+                    "Reflector",
+                    "You enjoy having time to yourself and often find yourself thinking back on past experiences. You prefer taking your time to process your thoughts and feelings before moving forward.",
+                    ["Quiet time to reflect", "Uninterrupted personal time"],
+                    ["Journaling", "Listening to music", "Taking walks alone"],
+                    ["Feeling misunderstood", "Being pressured to open up"]
+                ]
+            ],
+            [
+                [
+                    "Planner",
+                    "You enjoy spending time with others and having something to look forward to. You like making plans ahead of time so you can relax and enjoy the moment.",
+                    ["Planning outings with friends", "Having plans to look forward to"],
+                    ["Game nights", "Making schedules", "Small gatherings"],
+                    ["Being rushed out the door", "Having plans canceled last minute"]
+                ],
+                [
+                    "Strategist",
+                    "You enjoy figuring things out on your own and finding the best way to approach a situation. You prefer thinking things through before jumping into action.",
+                    ["Solving problems", "Working independently"],
+                    ["Strategy games", "Making checklists", "Organizing your space"],
+                    ["Being forced to make quick decisions", "Being micromanaged"]
+                ],
+                [
+                    "Achiever",
+                    "You enjoy challenging yourself and sharing new experiences with others. You like working toward goals at your own pace and seeing your progress along the way.",
+                    ["Reaching personal goals", "Working on projects with friends"],
+                    ["Learning new skills", "Trying new hobbies", "Celebrating accomplishments"],
+                    ["Being compared to others", "Being pressured to do too much"]
+                ],
+                [
+                    "Visionary",
+                    "You enjoy imagining what could be and finding ways to make it happen. You like having time to yourself to explore your ideas and bring them to life.",
+                    ["Dreaming up future projects", "Bringing ideas to life"],
+                    ["Sketching out ideas", "Creative projects", "Making vision boards"],
+                    ["Being rushed through your ideas", "Having your ideas dismissed"]
+                ]
+            ]
+        ];
+
+        let answers = [null, null, null, null];
+        let submitted = false;
+
+        // Find the strongest introvert trait, then use the other scores to find the personality
+        function calculatePersonality() {
+            const social = answers[0];
+            const thinking = answers[1];
+            const confidence = answers[2];
+            const approach = answers[3];
+            const highest = Math.max(social, thinking, confidence, approach);
+            const tied = [];
+            let total = 0;
+
+            for (let i = 0; i < answers.length; i++) {
+                total += answers[i];
+                if (answers[i] === highest) {
+                    tied.push(i);
+                }
+            }
+
+            const group = tied[total % tied.length];
+            let personality = 0;
+
+            if (group === 0) {
+                if (social >= 6) {
+                    personality += 1;
+                }
+                if (approach >= 4) {
+                    personality += 2;
+                }
+            }
+            else if (group === 1) {
+                if (thinking >= 6) {
+                    personality += 1;
+                }
+                if (approach >= 4) {
+                    personality += 2;
+                }
+            }
+            else if (group === 2) {
+                if (social >= 4) {
+                    personality += 1;
+                }
+                if (approach >= 4) {
+                    personality += 2;
+                }
+            }
+            else {
+                if (social >= 4) {
+                    personality += 1;
+                }
+                if (thinking >= 4) {
+                    personality += 2;
+                }
+            }
+
+            return { group: group, personality: personality };
+        }
+
+        // Create the four scales and their buttons
+        function makeScales() {
+            const root = document.getElementById("scales");
+
+            for (let i = 0; i < scales.length; i++) {
+                const label = scales[i][0];
+                const left = scales[i][1];
+                const right = scales[i][2];
+                const row = document.createElement("div");
+                row.className = "scale";
+
+                const title = document.createElement("strong");
+                title.textContent = label;
+                title.id = "scale-" + i;
+                row.append(title);
+
+                const start = document.createElement("span");
+                start.className = "end left";
+                start.textContent = left;
+                row.append(start);
+
+                const choices = document.createElement("div");
+                choices.className = "choices";
+                choices.setAttribute("role", "group");
+                choices.setAttribute("aria-labelledby", title.id);
+
+                for (let j = 0; j < 8; j++) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "choice";
+                    button.style.setProperty("--tile", colors[j]);
+                    button.dataset.scale = i;
+                    button.dataset.value = j;
+                    button.setAttribute("aria-label", label + ": " + (j + 1) + " of 8, " + left + " to " + right);
+                    button.setAttribute("aria-pressed", "false");
+
+                    button.addEventListener("click", function () {
+                        if (!submitted) {
+                            answers[i] = j;
+                            updateScales();
+                        }
+                    });
+                    choices.append(button);
+                }
+
+                row.append(choices);
+                const end = document.createElement("span");
+                end.className = "end right";
+                end.textContent = right;
+                row.append(end);
+                root.append(row);
+            }
+        }
+
+        // Update the selected boxes and check if OK can be pressed
+        function updateScales() {
+            const buttons = document.querySelectorAll(".choice");
+            for (let i = 0; i < buttons.length; i++) {
+                const button = buttons[i];
+                const scale = Number(button.dataset.scale);
+                const value = Number(button.dataset.value);
+                if (answers[scale] === value) {
+                    button.setAttribute("aria-pressed", "true");
+                    button.textContent = "✓";
+                }
+                else {
+                    button.setAttribute("aria-pressed", "false");
+                    button.textContent = "";
+                }
+                button.disabled = submitted;
+            }
+
+            let completed = 0;
+            for (let i = 0; i < answers.length; i++) {
+                if (answers[i] !== null) {
+                    completed++;
+                }
+            }
+            document.getElementById("progress").textContent = completed + " of 4 selected";
+            document.getElementById("confirm").disabled = completed < 4 || submitted;
+        }
+
+        function makePreferences(label, activities) {
+            let section = `<div class="${label.toLowerCase()}"><h3>${label}</h3>`;
+
+            for (let i = 0; i < activities.length; i++) {
+                section += `<p>${activities[i]}</p>`;
+            }
+
+            return section + "</div>";
+        }
+
+        // Only show the personality after OK is pressed
+        function showResult() {
+            if (submitted) {
+                return;
+            }
+            for (let i = 0; i < answers.length; i++) {
+                if (answers[i] === null) {
+                    return;
+                }
+            }
+
+            submitted = true;
+            updateScales();
+
+            const match = calculatePersonality();
+            const group = groups[match.group];
+            const personality = personalities[match.group][match.personality];
+            const result = document.getElementById("result");
+
+            result.style.setProperty("--accent", group.accent);
+            result.style.setProperty("--tint", group.tint);
+            result.innerHTML = `
+                <span class="pill">${group.name} Introvert</span>
+                <h2>${personality[0]}</h2>
+                <p>${personality[1]}</p>
+                <details class="more">
+                    <summary><span class="more-label">More Info</span><span class="less-label">Less Info</span></summary>
+                    <div class="preferences">
+                        ${makePreferences("Loves", personality[2])}
+                        ${makePreferences("Likes", personality[3])}
+                        ${makePreferences("Loathes", personality[4])}
+                    </div>
+                    <p class="preference-note">These are suggested preferences and may be different for everyone.</p>
+                </details>
+            `;
+            result.hidden = false;
+            result.classList.add("pop");
+        }
+
+        // Clear the answers and start over
+        function resetQuiz() {
+            answers = [null, null, null, null];
+            submitted = false;
+            const result = document.getElementById("result");
+            result.classList.remove("pop");
+            result.innerHTML = "";
+            result.hidden = true;
+            updateScales();
+        }
+
+        makeScales();
+        updateScales();
+        document.getElementById("confirm").addEventListener("click", showResult);
+        document.getElementById("reset").addEventListener("click", resetQuiz);
+    </script>
+</body>
+</html>
